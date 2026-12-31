@@ -459,6 +459,19 @@ grant execute on function public.set_store_member(uuid, uuid, text, text) to aut
 grant execute on function public.add_store_member_by_email(uuid, text, text, text) to authenticated;
 grant execute on function public.remove_store_member(uuid) to authenticated;
 
+-- منح الصلاحيات الأساسية للجداول (ضروري لتجنب خطأ 42501 permission denied)
+grant usage on schema public to anon, authenticated;
+grant select on public.stores, public.products, public.categories,
+  public.sliders, public.config, public.product_comments,
+  public.customer_feedback, public.platform_config to anon, authenticated;
+grant insert on public.product_comments, public.customer_feedback to anon, authenticated;
+grant select on public.profiles, public.orders, public.activities,
+  public.tracking, public.subscription_requests to authenticated;
+grant insert, update, delete on public.stores, public.profiles, public.products,
+  public.categories, public.sliders, public.config, public.orders,
+  public.activities, public.tracking, public.product_comments,
+  public.customer_feedback, public.platform_config, public.subscription_requests to authenticated;
+
 -- ----------------------------------------------------------------------------
 -- 5) سياسات الأمان (Row Level Security - RLS)
 -- ----------------------------------------------------------------------------

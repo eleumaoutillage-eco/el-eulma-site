@@ -1,4 +1,4 @@
-const STATIC_CACHE = 'brico-static-v12';
+const STATIC_CACHE = 'brico-static-v13';
 const IMG_CACHE = 'brico-img-v3';
 const MAX_IMGS = 120;
 
