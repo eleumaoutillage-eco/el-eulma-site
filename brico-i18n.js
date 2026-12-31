@@ -87,6 +87,9 @@
     'عرض الكل': ['Voir tout', 'View All'],
     'عرض المزيد': ['Voir plus', 'Show More'],
     'جاري تحميل المزيد من المنتجات...': ['Chargement de plus de produits...', 'Loading more products...'],
+    'جاري تجهيز المنتجات...': ['Préparation des produits...', 'Preparing products...'],
+    'تحميل المزيد': ['Charger plus', 'Load more'],
+    'تصفح جميع المنتجات': ['Parcourir tous les produits', 'Browse all products'],
     'عرض المزيد من المنتجات': ['Charger plus de produits', 'Load more products'],
     'لا توجد منتجات منشورة حالياً، تفضل بزيارة المتجر قريباً.': [
       'Aucun produit publié pour le moment, revenez bientôt.',
