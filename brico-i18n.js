@@ -90,6 +90,9 @@
     'جاري تجهيز المنتجات...': ['Préparation des produits...', 'Preparing products...'],
     'تحميل المزيد': ['Charger plus', 'Load more'],
     'تصفح جميع المنتجات': ['Parcourir tous les produits', 'Browse all products'],
+    'العنوان بالتفصيل (اختياري)': ['Adresse détaillée (optionnel)', 'Detailed address (optional)'],
+    'العنوان التفصيلي (اختياري)': ['Adresse détaillée (optionnel)', 'Detailed address (optional)'],
+    'الاسم واللقب لا يجب أن يحتوي على أرقام': ['Le nom et le prénom ne doivent pas contenir de chiffres', 'First and last name must not contain numbers'],
     'عرض المزيد من المنتجات': ['Charger plus de produits', 'Load more products'],
     'لا توجد منتجات منشورة حالياً، تفضل بزيارة المتجر قريباً.': [
       'Aucun produit publié pour le moment, revenez bientôt.',

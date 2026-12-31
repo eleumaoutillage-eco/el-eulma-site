@@ -235,6 +235,83 @@ $$;
 -- 4) دوال العمليات الأساسية للمتجر (RPC Functions)
 -- ----------------------------------------------------------------------------
 
+create or replace function public.norm_dz_phone(p_phone text)
+returns text
+language sql
+immutable
+as $$
+  select case
+    when length(d) >= 11 and left(d, 3) = '213' then '0' || substring(d from 4)
+    else d
+  end
+  from (
+    select regexp_replace(
+      translate(coalesce(p_phone, ''), '٠١٢٣٤٥٦٧٨٩۰۱۲۳۴۵۶۷۸۹', '01234567890123456789'),
+      '\D', '', 'g'
+    ) as d
+  ) s;
+$$;
+
+create or replace function public.is_phone_blocked(p_store_id uuid, p_phone text)
+returns boolean
+language plpgsql
+stable
+security definer
+set search_path = public
+as $$
+declare
+  v_norm text := public.norm_dz_phone(p_phone);
+  v_hit boolean := false;
+begin
+  if p_store_id is null or v_norm = '' then
+    return false;
+  end if;
+
+  select exists (
+    select 1
+    from public.config c,
+         jsonb_array_elements_text(coalesce(c.data->'blacklist', '[]'::jsonb)) as b(val)
+    where c.store_id = p_store_id
+      and c.key = 'security'
+      and public.norm_dz_phone(b.val) = v_norm
+  ) into v_hit;
+
+  return coalesce(v_hit, false);
+end;
+$$;
+
+create or replace function public.track_store_visit(p_store_id uuid)
+returns bigint
+language plpgsql
+security definer
+set search_path = public
+as $$
+declare
+  v_count bigint;
+begin
+  if p_store_id is null or not exists (select 1 from public.stores where id = p_store_id) then
+    return 0;
+  end if;
+
+  insert into public.config (store_id, key, data, updated_at)
+  values (
+    p_store_id,
+    'visitors',
+    jsonb_build_object('count', 1, 'updatedAt', now()::text),
+    now()
+  )
+  on conflict (store_id, key) do update set
+    data = jsonb_build_object(
+      'count', coalesce((public.config.data->>'count')::bigint, 0) + 1,
+      'updatedAt', now()::text
+    ),
+    updated_at = now()
+  returning (data->>'count')::bigint into v_count;
+
+  return coalesce(v_count, 0);
+end;
+$$;
+
 create or replace function public.create_order(p_store_id uuid, p_order jsonb)
 returns jsonb
 language plpgsql
@@ -251,6 +328,11 @@ begin
 
   if not exists (select 1 from public.stores where id = p_store_id) then
     raise exception 'store_not_found';
+  end if;
+
+  if public.is_phone_blocked(p_store_id, p_order->>'phone')
+     or (coalesce(p_order->>'phone2', '') <> '' and public.is_phone_blocked(p_store_id, p_order->>'phone2')) then
+    raise exception 'phone_blocked';
   end if;
 
   v_id := nullif(trim(coalesce(p_order->>'id', '')), '');
@@ -459,6 +541,9 @@ end;
 $$;
 
 -- منح الصلاحيات للدوال
+grant execute on function public.norm_dz_phone(text) to anon, authenticated;
+grant execute on function public.is_phone_blocked(uuid, text) to anon, authenticated;
+grant execute on function public.track_store_visit(uuid) to anon, authenticated;
 grant execute on function public.create_order(uuid, jsonb) to anon, authenticated;
 grant execute on function public.track_order_by_phone(uuid, text) to anon, authenticated;
 grant execute on function public.check_return_block(uuid, text, text, text) to anon, authenticated;
