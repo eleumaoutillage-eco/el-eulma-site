@@ -198,14 +198,13 @@
       .almatjar-marquee-bar:hover .almatjar-marquee-track{animation-play-state:paused}
       .almatjar-marquee-group{display:inline-flex;align-items:center;flex-shrink:0}
       @keyframes almatjar-marquee-ltr{0%{transform:translateX(-50%)}100%{transform:translateX(0%)}}
-      .brico-cats-marquee{direction:ltr;overflow:hidden;width:100%;height:146px;min-height:146px;contain:layout style;padding:2px 0 8px}
-      .brico-cats-track{display:inline-flex;align-items:flex-start;width:max-content;will-change:transform;animation:brico-cats-ltr var(--brico-cats-dur,28s) linear infinite}
-      .brico-cats-marquee:hover .brico-cats-track,.brico-cats-marquee:active .brico-cats-track{animation-play-state:paused}
-      .brico-cats-group{display:inline-flex;align-items:flex-start;flex-shrink:0;gap:16px;padding-right:16px}
+      .brico-cats-marquee{direction:rtl;overflow-x:auto;overflow-y:hidden;width:100%;height:146px;min-height:146px;contain:layout style;padding:2px 0 8px;-webkit-overflow-scrolling:touch;scrollbar-width:none}
+      .brico-cats-marquee::-webkit-scrollbar{display:none}
+      .brico-cats-track{display:flex;align-items:flex-start;width:max-content;min-width:100%;justify-content:center}
+      .brico-cats-group{display:inline-flex;align-items:flex-start;flex-shrink:0;gap:16px;padding:0 4px}
       .brico-cat-item{direction:rtl;flex-shrink:0;min-width:96px}
       .brico-cat-label{max-width:110px}
-      @keyframes brico-cats-ltr{0%{transform:translateX(-50%)}100%{transform:translateX(0%)}}
-      @media(min-width:640px){.brico-cats-marquee{height:172px;min-height:172px;padding:2px 0 12px}.brico-cats-group{gap:24px;padding-right:24px}.brico-cat-item{min-width:120px}.brico-cat-label{max-width:140px}}
+      @media(min-width:640px){.brico-cats-marquee{height:172px;min-height:172px;padding:2px 0 12px}.brico-cats-group{gap:24px;padding:0 8px}.brico-cat-item{min-width:120px}.brico-cat-label{max-width:140px}}
       @media(min-width:768px){.brico-cats-marquee{height:196px;min-height:196px}.brico-cat-item{min-width:136px}}
       .store-prod-img{display:flex;align-items:center;justify-content:center;overflow:hidden;border-radius:0;aspect-ratio:1/1;width:100%}
       .store-prod-img img,.almatjar-gal-img{width:100%!important;height:100%!important;max-width:100%;max-height:100%;object-fit:contain!important;object-position:center!important;border-radius:0}
@@ -351,7 +350,7 @@
     <meta name="mobile-web-app-capable" content="yes" />
     <meta name="format-detection" content="telephone=no" />
     <script src="/brico-i18n.js?v=4"></script>
-    <script type="module" crossorigin src="/assets/main-CBFN9BVq.js?v=58"></script>
+    <script type="module" crossorigin src="/assets/main-CBFN9BVq.js?v=59"></script>
   </head>
   <body class="bg-[#f8fafc] text-slate-900 selection:bg-violet-500 selection:text-white dark:bg-slate-900 dark:text-slate-100">
     <div id="root">
