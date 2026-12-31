@@ -2,6 +2,11 @@
   "framework": null,
   "buildCommand": "node --check server.js && node --check api/delivery.js && node --check api/ai.js && node --check api/catalog.js && node --check lib/deliveryProviders.js && node --check lib/platformEnv.js && node --check brico-i18n.js && node --check assets/main-CBFN9BVq.js",
   "outputDirectory": ".",
+  "functions": {
+    "api/catalog.js": {
+      "includeFiles": "store-config.js"
+    }
+  },
   "headers": [
     {
       "source": "/store-config.js",

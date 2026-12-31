@@ -35,8 +35,8 @@ function readStoreConfig() {
     };
   } catch {}
   cachedEnv = {
-    supabaseUrl: String(process.env.SUPABASE_URL || process.env.VITE_SUPABASE_URL || cfg.supabaseUrl || '').replace(/\/+$/, ''),
-    supabaseAnonKey: String(process.env.SUPABASE_ANON_KEY || process.env.VITE_SUPABASE_ANON_KEY || cfg.supabaseAnonKey || ''),
+    supabaseUrl: String(process.env.SUPABASE_URL || process.env.VITE_SUPABASE_URL || cfg.supabaseUrl || 'https://oozqoldhjpgbtegrxdih.supabase.co').replace(/\/+$/, ''),
+    supabaseAnonKey: String(process.env.SUPABASE_ANON_KEY || process.env.VITE_SUPABASE_ANON_KEY || cfg.supabaseAnonKey || 'sb_publishable_jGxph7zlBSIzaHR6Hj7h9g_okYTw9Vw'),
     storeSlug: String(process.env.STORE_SLUG || cfg.storeSlug || 'main'),
   };
   return cachedEnv;
