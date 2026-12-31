@@ -1,0 +1,24 @@
+{
+  "name": "19 BRICO – عتاد وآلات Crown & Bosch",
+  "short_name": "19 BRICO",
+  "description": "متجر 19 BRICO لعتاد وآلات Crown و Bosch مع توصيل لـ 58 ولاية والدفع عند الاستلام.",
+  "lang": "ar",
+  "dir": "rtl",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#0b1020",
+  "theme_color": "#0f172a",
+  "icons": [
+    {
+      "src": "/icon/shopping-online.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "/icon/shopping-online.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    }
+  ]
+}
