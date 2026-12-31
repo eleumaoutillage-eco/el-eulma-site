@@ -206,6 +206,25 @@
     'الهاتف': ['Téléphone', 'Phone'],
     'رقم الهاتف': ['Numéro de téléphone', 'Phone Number'],
     'رقم الهاتف *': ['Téléphone *', 'Phone Number *'],
+    'رقم الهاتف 1': ['Téléphone 1', 'Phone 1'],
+    'رقم الهاتف 1 (الأساسي)': ['Téléphone 1 (principal)', 'Phone 1 (Primary)'],
+    'رقم الهاتف 2': ['Téléphone 2', 'Phone 2'],
+    'رقم الهاتف 2 (اختياري)': ['Téléphone 2 (optionnel)', 'Phone 2 (optional)'],
+    'رقم الهاتف 2 (إضافي / اختياري)': ['Téléphone 2 (supplémentaire / optionnel)', 'Phone 2 (Extra / Optional)'],
+    'الهاتف 2': ['Téléphone 2', 'Phone 2'],
+    'رقم الهاتف 2 صحيح ✓': ['Numéro 2 valide ✓', 'Second number valid ✓'],
+    'رقم الهاتف 2 غير صحيح! يجب أن يتكون من 10 أرقام ويبدأ بـ 05 أو 06 أو 07': [
+      'Numéro 2 invalide ! 10 chiffres requis (05, 06 ou 07)',
+      'Invalid second phone number! Must be 10 digits starting with 05, 06 or 07'
+    ],
+    'رقم الهاتف 2 غير صحيح! يجب أن يتكون من 10 أرقام ويبدأ بـ 05 أو 06 أو 07 📱': [
+      'Numéro 2 invalide ! 10 chiffres requis (05, 06 ou 07) 📱',
+      'Invalid second phone number! Must be 10 digits starting with 05, 06 or 07 📱'
+    ],
+    'رقم الهاتف 2 يجب أن يتكون من 10 أرقام ويبدأ بـ 05 أو 06 أو 07 📱': [
+      'Numéro 2 invalide ! 10 chiffres requis (05, 06 ou 07) 📱',
+      'Second phone number must be 10 digits starting with 05, 06 or 07 📱'
+    ],
     'أدخل 10 أرقام تبدأ بـ 05 أو 06 أو 07': [
       'Entrez 10 chiffres commençant par 05, 06 ou 07',
       'Enter 10 digits starting with 05, 06 or 07'

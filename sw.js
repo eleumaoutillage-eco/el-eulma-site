@@ -1,5 +1,5 @@
-const STATIC_CACHE = 'brico-static-v13';
-const IMG_CACHE = 'brico-img-v3';
+const STATIC_CACHE = 'brico-static-v14';
+const IMG_CACHE = 'brico-img-v4';
 const MAX_IMGS = 120;
 
 self.addEventListener('install', () => {
@@ -16,6 +16,14 @@ self.addEventListener('activate', (event) => {
       )
     ).then(() => self.clients.claim())
   );
+});
+
+self.addEventListener('message', (event) => {
+  if (event.data && event.data.type === 'CLEAR_CACHE') {
+    event.waitUntil(
+      caches.keys().then((keys) => Promise.all(keys.map((k) => caches.delete(k))))
+    );
+  }
 });
 
 async function trimCache(name, maxItems) {
@@ -68,11 +76,36 @@ self.addEventListener('fetch', (event) => {
     return;
   }
 
-  // Same-origin versioned static assets, fonts, images & icons (Cache-First)
+  // Never cache mutable config, i18n, or root HTML
+  if (
+    url.origin === self.location.origin &&
+    (url.pathname === '/store-config.js' || url.pathname === '/brico-i18n.js' || url.pathname === '/sw.js')
+  ) {
+    return;
+  }
+
+  // Same-origin JS/CSS assets (Network-First so content updates show immediately)
+  if (url.origin === self.location.origin && url.pathname.startsWith('/assets/')) {
+    event.respondWith(
+      caches.open(STATIC_CACHE).then(async (cache) => {
+        try {
+          const res = await fetch(req, { cache: 'no-cache' });
+          if (res && res.ok) cache.put(req, res.clone());
+          return res;
+        } catch {
+          const cached = await cache.match(req);
+          if (cached) return cached;
+          return new Response('', { status: 504 });
+        }
+      })
+    );
+    return;
+  }
+
+  // Same-origin fonts, images & icons (Cache-First)
   if (
     url.origin === self.location.origin &&
     (
-      url.pathname.startsWith('/assets/') ||
       url.pathname.startsWith('/fonts/') ||
       url.pathname.startsWith('/images/') ||
       url.pathname.startsWith('/icon/')

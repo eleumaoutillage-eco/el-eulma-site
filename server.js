@@ -104,7 +104,7 @@ app.get('/assets/{*splat}', (req, res, next) => {
     res.setHeader('Content-Type', entry.contentType);
     res.setHeader('ETag', entry.etag);
     res.setHeader('Vary', 'Accept-Encoding');
-    res.setHeader('Cache-Control', 'public, max-age=31536000, immutable');
+    res.setHeader('Cache-Control', 'public, max-age=0, must-revalidate');
     if (req.headers['if-none-match'] === entry.etag) {
       return res.status(304).end();
     }
@@ -124,10 +124,10 @@ app.get('/assets/{*splat}', (req, res, next) => {
 });
 
 app.use('/assets', express.static(assetsDir, {
-  maxAge: '365d',
-  immutable: true,
+  maxAge: 0,
+  etag: true,
   setHeaders: (res) => {
-    res.setHeader('Cache-Control', 'public, max-age=31536000, immutable');
+    res.setHeader('Cache-Control', 'public, max-age=0, must-revalidate');
   },
 }));
 app.use('/fonts', express.static(path.join(__dirname, 'fonts'), {
@@ -248,7 +248,7 @@ app.get('/sw.js', (_req, res) => {
 
 app.get('/brico-i18n.js', (_req, res) => {
   res.setHeader('Content-Type', 'application/javascript; charset=utf-8');
-  res.setHeader('Cache-Control', 'public, max-age=86400');
+  res.setHeader('Cache-Control', 'no-cache');
   res.sendFile(path.join(__dirname, 'brico-i18n.js'));
 });
 
