@@ -44,10 +44,88 @@
         mediaSupabaseAnonKey:'sb_publishable_yWldCXAYbxtkiiZsTlKflw_tug3a6Sd',
         mediaBucket:'media',
         storeSlug:'main',
-        storeName:'19 BRICO',
+        storeName:'19Brico',
         platformMode:false,
         singleStoreMode:true
       };
+      // Instant database-first branding (eliminates color/name flash on load)
+      (function(){
+        var BRAND_KEY='brico_brand_v1';
+        var DEF={
+          name:'19Brico',
+          logo:'',
+          primaryColor:'#1a365d',
+          secondaryColor:'#2563eb',
+          fontColor:'#475569',
+          topBarEnabled:true,
+          topBarBgColor:'#ebac24',
+          topBarTextColor:'#ffffff',
+          topBarTextAr:'مرحباً بكم في متجرنا • توصيل سريع لـ 58 ولاية • الدفع عند الاستلام',
+          topBarTextFr:'Bienvenue dans notre boutique • Livraison rapide 58 wilayas • Paiement à la livraison',
+          topBarSpeed:26
+        };
+        var saved=null;
+        try{
+          var raw=localStorage.getItem(BRAND_KEY);
+          if(raw){var p=JSON.parse(raw);if(p&&typeof p==='object')saved=p;}
+        }catch(e){}
+        var b={};
+        for(var k in DEF)b[k]=(saved&&saved[k]!==undefined&&saved[k]!=='')?saved[k]:DEF[k];
+        if(saved&&saved.topBarEnabled===false)b.topBarEnabled=false;
+        window.__BRICO_INIT_BRAND__=b;
+        var applyBrandVars=function(br){
+          if(!br||typeof br!=='object')return;
+          var r=document.documentElement.style;
+          if(br.primaryColor)r.setProperty('--primary-color',br.primaryColor);
+          if(br.secondaryColor)r.setProperty('--secondary-color',br.secondaryColor);
+          if(br.fontColor)r.setProperty('--font-color',br.fontColor);
+          r.setProperty('--topbar-bg',br.topBarBgColor||br.secondaryColor||'#ebac24');
+          r.setProperty('--topbar-fg',br.topBarTextColor||'#ffffff');
+          var mq=document.getElementById('boot-marquee');
+          if(mq){
+            if(br.topBarEnabled===false){mq.style.display='none';}
+            else{
+              mq.style.display='flex';
+              mq.style.backgroundColor=br.topBarBgColor||br.secondaryColor||'#ebac24';
+              mq.style.color=br.topBarTextColor||'#ffffff';
+              var txt=br.topBarTextAr||br.topBarTextFr||'';
+              if(txt)mq.innerHTML='<span class="boot-marquee-txt">'+String(txt).replace(/[&<>]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;'}[c];})+'</span>';
+            }
+          }
+          var hd=document.getElementById('boot-header');
+          if(hd&&br.primaryColor)hd.style.backgroundColor=br.primaryColor;
+          var nm=document.getElementById('boot-store-name');
+          if(nm&&br.name)nm.textContent=br.name;
+          var lg=document.getElementById('boot-brand-logo');
+          if(lg&&br.logo){
+            lg.innerHTML='<img src="'+String(br.logo).replace(/"/g,'&quot;')+'" alt="'+String(br.name||'').replace(/"/g,'&quot;')+'" width="40" height="40" style="width:100%;height:100%;object-fit:contain"/>';
+            lg.style.background='transparent';
+          }
+        };
+        window.__BRICO_APPLY_BRAND__=applyBrandVars;
+        window.__BRICO_SAVE_BRAND__=function(br){
+          if(!br||typeof br!=='object')return;
+          try{
+            var slim={
+              name:br.name||DEF.name,
+              logo:br.logo||'',
+              primaryColor:br.primaryColor||DEF.primaryColor,
+              secondaryColor:br.secondaryColor||DEF.secondaryColor,
+              fontColor:br.fontColor||DEF.fontColor,
+              topBarEnabled:br.topBarEnabled!==false,
+              topBarBgColor:br.topBarBgColor||'',
+              topBarTextColor:br.topBarTextColor||'#ffffff',
+              topBarTextAr:br.topBarTextAr||'',
+              topBarTextFr:br.topBarTextFr||'',
+              topBarSpeed:Number(br.topBarSpeed)||26
+            };
+            localStorage.setItem(BRAND_KEY,JSON.stringify(slim));
+            window.__BRICO_INIT_BRAND__=slim;
+            applyBrandVars(slim);
+          }catch(e){}
+        };
+        applyBrandVars(b);
+      })();
       if('scrollRestoration'in window.history)window.history.scrollRestoration='manual';
       window.__bricoImgOpt=function(src,w){
         if(!src||typeof src!=='string')return src||'';
@@ -189,6 +267,7 @@
               ]).then(function(res){
                 var st=res[0]&&res[0][0]?res[0][0]:null;
                 var sl=res[1]||[],ca=res[2]||[],cf=res[3]||[],pr=res[4]||[];
+                for(var ci=0;ci<cf.length;ci++){if(cf[ci]&&cf[ci].key==='general'&&cf[ci].data&&window.__BRICO_SAVE_BRAND__)window.__BRICO_SAVE_BRAND__(cf[ci].data);}
                 if(sl[0]&&sl[0].data)paintHero(sl[0].data);
                 if(ca.length)paintCats(ca);
                 if(pr.length)paintProds(pr);
@@ -202,6 +281,7 @@
             }).then(function(j){
               if(!j||!j.storeId||!Array.isArray(j.products))throw new Error('catalog_bad');
               var out={storeId:j.storeId,products:j.products,categories:j.categories||[],sliders:j.sliders||[],config:j.config||[],lite:true};
+              for(var ci=0;ci<out.config.length;ci++){if(out.config[ci]&&out.config[ci].key==='general'&&out.config[ci].data&&window.__BRICO_SAVE_BRAND__)window.__BRICO_SAVE_BRAND__(out.config[ci].data);}
               if(out.sliders&&out.sliders[0]&&out.sliders[0].data)paintHero(out.sliders[0].data);
               paintCats(out.categories);
               paintProds(out.products);
@@ -246,13 +326,19 @@
       ::-webkit-scrollbar-thumb:hover{background:#64748b}
       /* GPU-only composited transitions (transform & opacity) */
       .transition-all{transition-property:transform,opacity!important;transition-duration:.16s!important}
-      .store-header{height:69px;min-height:69px;max-height:69px;box-sizing:border-box;overflow:hidden;backdrop-filter:none!important;-webkit-backdrop-filter:none!important;background-color:var(--primary-color,#0f172a)!important;transform:translateZ(0);box-shadow:0 2px 8px rgba(0,0,0,.16)!important}
+      /* Sleek modern store header & top announcement bar (uses live DB colors immediately) */
+      .store-header{height:70px;min-height:70px;max-height:70px;box-sizing:border-box;overflow:hidden;backdrop-filter:none!important;-webkit-backdrop-filter:none!important;background:linear-gradient(180deg,color-mix(in srgb,var(--primary-color,#1a365d) 92%,#fff 8%) 0%,var(--primary-color,#1a365d) 100%)!important;border-bottom:1px solid rgba(255,255,255,.12)!important;transform:translateZ(0);box-shadow:0 8px 24px -12px rgba(2,6,23,.52)!important}
       .store-bottom-nav{backdrop-filter:none!important;-webkit-backdrop-filter:none!important;transform:translateZ(0)}
+      .store-header-pill{background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.14);border-radius:9999px;padding:4px;display:flex;align-items:center;gap:2px}
+      .store-header-search{background:rgba(255,255,255,.11)!important;border:1px solid rgba(255,255,255,.20)!important;border-radius:9999px!important;height:42px;transition:border-color .15s ease,background-color .15s ease!important}
+      .store-header-search:focus{background:rgba(255,255,255,.17)!important;border-color:rgba(255,255,255,.45)!important}
+      .store-header-cta{border-radius:9999px!important;background:#fff!important;color:#0f172a!important;border:1px solid rgba(255,255,255,.8)!important;box-shadow:0 4px 14px -4px rgba(0,0,0,.28)!important;font-weight:900!important}
+      .store-header-cta:hover{background:#f1f5f9!important;transform:translateY(-1px)}
       .store-hero{contain:strict;min-height:240px;box-shadow:0 10px 20px -8px rgba(0,0,0,.18)!important}
       .store-prod-card{contain:layout style paint;box-shadow:0 2px 6px rgba(15,23,42,.06)!important;transition:transform .16s ease,opacity .16s ease!important}
       .store-cat-card{contain:layout style paint;aspect-ratio:1/1;box-shadow:0 2px 6px rgba(15,23,42,.06)!important}
       .store-footer{content-visibility:auto;contain-intrinsic-size:0 360px}
-      .almatjar-marquee-bar{direction:ltr;overflow:hidden;width:100%;height:32px;min-height:32px;max-height:32px;contain:strict;display:flex;align-items:center;position:relative;z-index:55;white-space:nowrap;line-height:1.4}
+      .almatjar-marquee-bar{direction:ltr;overflow:hidden;width:100%;height:34px;min-height:34px;max-height:34px;contain:strict;display:flex;align-items:center;position:relative;z-index:55;white-space:nowrap;line-height:1.4;border-bottom:1px solid rgba(0,0,0,.08);background-image:linear-gradient(90deg,rgba(255,255,255,.08),transparent 25%,transparent 75%,rgba(0,0,0,.06))}
       .almatjar-marquee-track{display:inline-flex;align-items:center;width:max-content;will-change:transform;animation:almatjar-marquee-ltr var(--marquee-duration,26s) linear infinite}
       .almatjar-marquee-bar:hover .almatjar-marquee-track{animation-play-state:paused}
       .almatjar-marquee-group{display:inline-flex;align-items:center;flex-shrink:0}
@@ -274,7 +360,7 @@
       @media(min-width:640px){.store-hero{min-height:340px}.store-prod-body{min-height:104px}.almatjar-skel-body{padding:8px 10px 10px!important;gap:6px!important}.almatjar-skel-btn{height:36px!important}}
       @media(min-width:768px){.store-hero{min-height:460px}}
       @media(min-width:1024px){.store-hero{min-height:500px}}
-      /* Boot shell: static zero-animation, zero-CLS placeholders (hero stays hidden unless DB has slides) */
+      /* Boot shell: static zero-animation, zero-CLS placeholders matching exact live DB header & colors */
       .almatjar-skel::after{display:none!important;animation:none!important}
       .brico-shim{background:#e2e8f0}
       .brico-shim-dark{background:rgba(255,255,255,.10)}
@@ -282,10 +368,17 @@
       .boot-shell *{box-sizing:border-box}
       .boot-progress{display:none}
       .boot-progress-bar{display:none}
-      .boot-marquee{height:32px;min-height:32px;contain:strict;background:#1e40af;color:#fff;font-size:12px;font-weight:800;display:flex;align-items:center;justify-content:center;overflow:hidden;white-space:nowrap}
-      .boot-header{height:69px;min-height:69px;contain:strict;background:#0f172a;color:#fff;display:flex;align-items:center;justify-content:space-between;padding:0 14px;border-bottom:1px solid rgba(255,255,255,.08);box-shadow:0 2px 10px rgba(0,0,0,.18)}
-      .boot-brand{font-size:18px;font-weight:800;display:flex;align-items:center;gap:10px;letter-spacing:.02em}
-      .boot-badge{width:38px;height:38px;border-radius:11px;background:linear-gradient(135deg,#2563eb,#0ea5e9);display:inline-flex;align-items:center;justify-content:center;color:#fff;font-size:15px;font-weight:900;flex-shrink:0}
+      .boot-marquee{height:34px;min-height:34px;contain:strict;background-color:var(--topbar-bg,#ebac24);background-image:linear-gradient(90deg,rgba(255,255,255,.08),transparent 25%,transparent 75%,rgba(0,0,0,.06));color:var(--topbar-fg,#fff);font-size:12.5px;font-weight:800;display:flex;align-items:center;justify-content:center;overflow:hidden;white-space:nowrap;border-bottom:1px solid rgba(0,0,0,.08);padding:0 12px}
+      .boot-marquee-txt{overflow:hidden;text-overflow:ellipsis;max-width:100%;letter-spacing:.01em}
+      .boot-header{height:70px;min-height:70px;contain:strict;background:linear-gradient(180deg,color-mix(in srgb,var(--primary-color,#1a365d) 92%,#fff 8%) 0%,var(--primary-color,#1a365d) 100%);color:#fff;display:flex;align-items:center;justify-content:space-between;padding:0 16px;border-bottom:1px solid rgba(255,255,255,.12);box-shadow:0 8px 24px -12px rgba(2,6,23,.52)}
+      .boot-header-inner{width:100%;max-width:1280px;margin:0 auto;display:flex;align-items:center;justify-content:space-between;gap:14px}
+      .boot-brand{font-size:19px;font-weight:900;display:flex;align-items:center;gap:10px;letter-spacing:-.01em;flex-shrink:0}
+      .boot-badge{width:40px;height:40px;border-radius:13px;background:linear-gradient(135deg,var(--secondary-color,#2563eb),color-mix(in srgb,var(--secondary-color,#2563eb) 72%,#fff));display:inline-flex;align-items:center;justify-content:center;color:#fff;font-size:16px;font-weight:900;border:1px solid rgba(255,255,255,.26);box-shadow:0 6px 18px -6px color-mix(in srgb,var(--secondary-color,#2563eb) 70%,transparent);flex-shrink:0;overflow:hidden}
+      .boot-search-skel{display:none;flex:1;max-width:520px;height:42px;border-radius:9999px;background:rgba(255,255,255,.11);border:1px solid rgba(255,255,255,.18);padding:0 16px;align-items:center;color:rgba(255,255,255,.55);font-size:13px;font-weight:700}
+      .boot-header-actions{display:flex;align-items:center;gap:8px;flex-shrink:0}
+      .boot-nav-pill{display:none;height:38px;border-radius:9999px;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.14);padding:0 14px;align-items:center;gap:12px;color:rgba(255,255,255,.85);font-size:12.5px;font-weight:800}
+      .boot-cta-skel{display:none;height:38px;padding:0 18px;border-radius:9999px;background:#fff;color:#0f172a;font-size:12.5px;font-weight:900;align-items:center}
+      @media(min-width:768px){.boot-search-skel,.boot-nav-pill,.boot-cta-skel{display:flex}}
       .boot-header-skel{display:flex;align-items:center;gap:8px}
       .boot-hero{position:relative;height:240px;min-height:240px;contain:strict;border-radius:0 0 2rem 2rem;overflow:hidden;background:#0f172a;display:none;align-items:center}
       .boot-hero.has-real-hero{display:flex}
@@ -423,19 +516,29 @@
     <meta name="mobile-web-app-capable" content="yes" />
     <meta name="format-detection" content="telephone=no" />
     <script src="/brico-i18n.js?v=6" defer></script>
-    <script type="module" crossorigin src="/assets/main-CBFN9BVq.js?v=63"></script>
+    <script type="module" crossorigin src="/assets/main-CBFN9BVq.js?v=64"></script>
   </head>
   <body class="bg-[#f8fafc] text-slate-900 selection:bg-violet-500 selection:text-white dark:bg-slate-900 dark:text-slate-100">
     <div id="root">
       <div class="boot-shell" aria-busy="true">
-        <div class="boot-progress" aria-hidden="true"><div class="boot-progress-bar"></div></div>
-        <div class="boot-marquee">مرحباً بكم في متجر 19 BRICO • توصيل سريع لـ 58 ولاية • الدفع عند الاستلام</div>
-        <header class="boot-header">
-          <div class="boot-brand"><span class="boot-badge" aria-hidden="true">19</span><span>19 BRICO</span></div>
-          <div class="boot-header-skel">
-            <button type="button" data-brico-lang-btn="1" data-no-i18n="true" class="brico-lang-btn is-compact" aria-label="Language">AR</button>
+        <div id="boot-marquee" class="boot-marquee"><span class="boot-marquee-txt">مرحباً بكم في متجرنا • توصيل سريع لـ 58 ولاية • الدفع عند الاستلام</span></div>
+        <header id="boot-header" class="boot-header">
+          <div class="boot-header-inner">
+            <div class="boot-brand">
+              <span id="boot-brand-logo" class="boot-badge" aria-hidden="true">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="8" cy="21" r="1"/><circle cx="19" cy="21" r="1"/><path d="M2.05 2.05h2l2.66 12.42a2 2 0 0 0 2 1.58h9.78a2 2 0 0 0 1.95-1.57l1.65-7.43H5.12"/></svg>
+              </span>
+              <span id="boot-store-name">19Brico</span>
+            </div>
+            <div class="boot-search-skel" aria-hidden="true">ابحث عن المنتجات...</div>
+            <div class="boot-header-actions">
+              <div class="boot-nav-pill" aria-hidden="true"><span>تتبع الطلب</span><span style="opacity:.25">|</span><span>السلة</span></div>
+              <button type="button" data-brico-lang-btn="1" data-no-i18n="true" class="brico-lang-btn is-compact" style="border-radius:9999px" aria-label="Language">AR</button>
+              <div class="boot-cta-skel" aria-hidden="true">دخول</div>
+            </div>
           </div>
         </header>
+        <script>try{window.__BRICO_APPLY_BRAND__&&window.__BRICO_APPLY_BRAND__(window.__BRICO_INIT_BRAND__);}catch(e){}</script>
         <main style="flex:1;min-height:85vh">
           <div id="boot-hero" class="boot-hero">
             <div class="boot-hero-ov"></div>
