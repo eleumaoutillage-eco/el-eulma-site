@@ -184,6 +184,15 @@ create trigger on_auth_user_created
   after insert on auth.users
   for each row execute function public.handle_new_user();
 
+insert into public.profiles (id, name, email, role)
+select
+  u.id,
+  coalesce(u.raw_user_meta_data->>'full_name', u.raw_user_meta_data->>'name', split_part(coalesce(u.email, ''), '@', 1)),
+  lower(coalesce(u.email, '')),
+  'customer'
+from auth.users u
+on conflict (id) do nothing;
+
 create or replace function public.current_user_role()
 returns text
 language sql
