@@ -22,7 +22,7 @@ window.__STORE_CONFIG__ = {
   // المشروع الثاني (منفصل ومضغوط): تخزين صور المتجر فقط
   mediaSupabaseUrl: 'https://agffquepfskpxtwgcigw.supabase.co',
   mediaSupabaseAnonKey: 'sb_publishable_yWldCXAYbxtkiiZsTlKflw_tug3a6Sd',
-  mediaBucket: 'media product',
+  mediaBucket: 'media',
   storeSlug: 'main',
   storeName: '19 BRICO',
   platformMode: false,
