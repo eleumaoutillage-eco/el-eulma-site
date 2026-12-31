@@ -608,6 +608,9 @@
     if (document.body) {
       walkAndTranslate(document.body, lang);
     }
+    if (lang !== 'ar') {
+      startObserver();
+    }
     try {
       window.dispatchEvent(new CustomEvent('brico-lang-change', { detail: { lang: lang } }));
     } catch (e) {}
@@ -675,8 +678,8 @@
     updateButtons();
     if (currentLang !== 'ar' && document.body) {
       walkAndTranslate(document.body, currentLang);
+      startObserver();
     }
-    startObserver();
   }
 
   if (document.readyState === 'loading') {

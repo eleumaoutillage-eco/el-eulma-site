@@ -10,6 +10,7 @@ try {
 
 const { default: deliveryHandler } = await import('./api/delivery.js');
 const { default: aiHandler } = await import('./api/ai.js');
+const { default: catalogHandler } = await import('./api/catalog.js');
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -88,6 +89,16 @@ app.all('/api/ai', async (req, res) => {
   }
 });
 
+app.all('/api/catalog', async (req, res) => {
+  try {
+    await catalogHandler(req, res);
+  } catch (err) {
+    if (!res.headersSent) {
+      res.status(500).json({ error: err instanceof Error ? err.message : 'Internal Server Error' });
+    }
+  }
+});
+
 // Compressed, cached static /assets handler
 app.get('/assets/{*splat}', (req, res, next) => {
   try {
@@ -104,7 +115,7 @@ app.get('/assets/{*splat}', (req, res, next) => {
     res.setHeader('Content-Type', entry.contentType);
     res.setHeader('ETag', entry.etag);
     res.setHeader('Vary', 'Accept-Encoding');
-    res.setHeader('Cache-Control', 'public, max-age=0, must-revalidate');
+    res.setHeader('Cache-Control', 'public, max-age=31536000, immutable');
     if (req.headers['if-none-match'] === entry.etag) {
       return res.status(304).end();
     }
@@ -124,10 +135,11 @@ app.get('/assets/{*splat}', (req, res, next) => {
 });
 
 app.use('/assets', express.static(assetsDir, {
-  maxAge: 0,
+  maxAge: '365d',
+  immutable: true,
   etag: true,
   setHeaders: (res) => {
-    res.setHeader('Cache-Control', 'public, max-age=0, must-revalidate');
+    res.setHeader('Cache-Control', 'public, max-age=31536000, immutable');
   },
 }));
 app.use('/fonts', express.static(path.join(__dirname, 'fonts'), {

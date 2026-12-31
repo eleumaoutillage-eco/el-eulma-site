@@ -25,17 +25,53 @@
     <link rel="preload" as="font" type="font/woff2" href="/fonts/tajawal-arabic-400.woff2" crossorigin />
     <link rel="preload" as="font" type="font/woff2" href="/fonts/tajawal-arabic-700.woff2" crossorigin />
     <link rel="preload" as="font" type="font/woff2" href="/fonts/tajawal-arabic-800.woff2" crossorigin />
-    <!-- Dynamic hero image from database is preloaded inside __STORE_BOOT__ -->
+    <link rel="preconnect" href="https://wsrv.nl" crossorigin />
+    <link rel="dns-prefetch" href="https://wsrv.nl" />
+    <link rel="preconnect" href="https://oozqoldhjpgbtegrxdih.supabase.co" crossorigin />
+    <link rel="preconnect" href="https://agffquepfskpxtwgcigw.supabase.co" crossorigin />
+    <!-- Dynamic hero/LCP image is preloaded inside __STORE_BOOT__ -->
     <!-- Non-blocking main stylesheet (critical boot-shell CSS is inlined below) -->
     <link rel="preload" href="/assets/main-BZ2PgnCz.css?v=8" as="style" onload="this.onload=null;this.rel='stylesheet'" />
     <noscript><link rel="stylesheet" crossorigin href="/assets/main-BZ2PgnCz.css?v=8" /></noscript>
     <script type="application/ld+json">
       {"@context":"https://schema.org","@type":"OnlineStore","name":"19 BRICO","description":"متجر إلكتروني جزائري متكامل مع توصيل سريع إلى 58 ولاية والدفع عند الاستلام.","currenciesAccepted":"DZD","paymentAccepted":"Cash on Delivery","areaServed":{"@type":"Country","name":"Algeria"}}
     </script>
-    <script src="/store-config.js?v=2"></script>
     <script>
-      window.__STORE_CONFIG__=window.__STORE_CONFIG__||{};
+      window.__STORE_CONFIG__=window.__STORE_CONFIG__||{
+        supabaseUrl:'https://oozqoldhjpgbtegrxdih.supabase.co',
+        supabaseAnonKey:'sb_publishable_jGxph7zlBSIzaHR6Hj7h9g_okYTw9Vw',
+        mediaSupabaseUrl:'https://agffquepfskpxtwgcigw.supabase.co',
+        mediaSupabaseAnonKey:'sb_publishable_yWldCXAYbxtkiiZsTlKflw_tug3a6Sd',
+        mediaBucket:'media',
+        storeSlug:'main',
+        storeName:'19 BRICO',
+        platformMode:false,
+        singleStoreMode:true
+      };
       if('scrollRestoration'in window.history)window.history.scrollRestoration='manual';
+      window.__bricoImgOpt=function(src,w){
+        if(!src||typeof src!=='string')return src||'';
+        var s=src.trim();
+        if(!s||s.indexOf('data:')===0||s.indexOf('blob:')===0||s.indexOf('wsrv.nl')!==-1)return s;
+        if(s.charAt(0)==='/')return s.replace(/^\/src\/assets\/images\/([^.?]+)\.(?:jpe?g|png)$/i,'/images/$1.webp');
+        if(!/^https?:\/\//i.test(s))return s;
+        // Skip Supabase Storage public URLs (already compressed to WebP on upload)
+        if(s.indexOf('.supabase.co/storage/')!==-1&&/\.webp(?:\?|$)/i.test(s))return s;
+        var clean=s.replace(/^https?:\/\//i,'');
+        var sz=w||400;
+        var q=sz<=260?66:sz<=480?70:76;
+        return'https://wsrv.nl/?url='+encodeURIComponent(clean)+'&w='+sz+'&h='+sz+'&fit=contain&output=webp&q='+q+'&we';
+      };
+      window.__bricoSrcSet=function(src,widths){
+        if(!src||typeof src!=='string'||!/^https?:\/\//i.test(src))return'';
+        if(src.indexOf('wsrv.nl')!==-1||(src.indexOf('.supabase.co/storage/')!==-1&&/\.webp(?:\?|$)/i.test(src)))return'';
+        var ws=widths||[240,400];
+        var parts=[];
+        for(var i=0;i<ws.length;i++){
+          parts.push(window.__bricoImgOpt(src,ws[i])+' '+ws[i]+'w');
+        }
+        return parts.join(', ');
+      };
       (function(){
         try{
           var u=location.origin+location.pathname,c=document.createElement('link'),og=document.createElement('meta');
@@ -44,115 +80,124 @@
         }catch(e){}
         try{
           var cfg=window.__STORE_CONFIG__,p=location.pathname||'/',pub=p==='/'||p==='/store'||p.indexOf('/category')===0||p.indexOf('/product/')===0;
-          var addPre=function(u){if(!u||typeof u!=='string'||!/^https?:\/\//i.test(u))return;try{var o=new URL(u).origin;var l1=document.createElement('link');l1.rel='preconnect';l1.href=o;l1.crossOrigin='';document.head.appendChild(l1);var l2=document.createElement('link');l2.rel='dns-prefetch';l2.href=o;document.head.appendChild(l2);}catch(e){}};
-          addPre(cfg.supabaseUrl);
-          if(cfg.mediaSupabaseUrl&&cfg.mediaSupabaseUrl!==cfg.supabaseUrl)addPre(cfg.mediaSupabaseUrl);
+          var CACHE_KEY='brico_swr_v3';
+          var STORE_ID='61630d6c-9892-4c71-8906-af75c884587b';
+          var optLocal=function(src){
+            if(!src||typeof src!=='string')return src;
+            return src.replace(/^\/src\/assets\/images\/([^.?]+)\.(?:jpe?g|png)$/i,'/images/$1.webp');
+          };
+          var preloadImg=function(src,prio,srcset,sizes){
+            if(!src||typeof src!=='string'||src.indexOf('data:')===0)return;
+            var l=document.createElement('link');l.rel='preload';l.as='image';l.href=src;
+            if(srcset){l.setAttribute('imagesrcset',srcset);if(sizes)l.setAttribute('imagesizes',sizes);}
+            if(prio)l.setAttribute('fetchpriority',prio);document.head.appendChild(l);
+          };
+          var esc=function(v){return String(v||'').replace(/[&<>"']/g,function(ch){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch];});};
+          var heroPainted=false,lcpProdPreloaded=false;
+          var paintHero=function(s){
+            if(!s||!s.image)return;
+            var imgUrl=window.__bricoImgOpt(optLocal(s.image),960);
+            if(!heroPainted){preloadImg(imgUrl,'high');heroPainted=true;}
+            var box=document.getElementById('boot-hero');
+            if(!box)return;
+            box.classList.add('has-real-hero');
+            var old=box.querySelector('.boot-hero-img');
+            if(old){
+              if(old.getAttribute('src')!==imgUrl)old.src=imgUrl;
+            }else{
+              var im=document.createElement('img');
+              im.src=imgUrl;im.alt=s.title||'';im.width=1280;im.height=714;im.decoding='sync';im.setAttribute('fetchpriority','high');im.className='boot-hero-img';
+              im.dataset.orig=optLocal(s.image);
+              im.onerror=function(){if(this.dataset.orig&&this.src!==this.dataset.orig)this.src=this.dataset.orig;};
+              box.insertBefore(im,box.firstChild);
+            }
+            var sk=box.querySelector('.boot-hero-skel');if(sk)sk.style.display='none';
+            var tx=box.querySelector('.boot-hero-txt');if(tx)tx.style.display='block';
+            var t=document.getElementById('boot-hero-title');if(t&&s.title)t.textContent=s.title;
+            var st=document.getElementById('boot-hero-sub');if(st&&s.subtitle)st.textContent=s.subtitle;
+          };
+          var paintCats=function(list){
+            var box=document.getElementById('boot-cats');
+            if(!box||!list||!list.length)return;
+            var items='<div class="boot-cat-item"><div class="boot-cat-box" style="color:#0f172a;font-size:24px;font-weight:900">⊞</div><span class="boot-cat-lbl">الكل</span></div>';
+            for(var i=0;i<Math.min(list.length,10);i++){
+              var d=list[i]&&list[i].data||{};
+              var icSrc=optLocal(d.icon);
+              var icOpt=icSrc&&/^https?:|^\/|^data:/.test(icSrc)?window.__bricoImgOpt(icSrc,160):'';
+              var lazyAttr=i<4?'decoding="async"':'loading="lazy" decoding="async" fetchpriority="low"';
+              var ic=icOpt?'<img src="'+esc(icOpt)+'" data-orig="'+esc(icSrc)+'" onerror="if(this.dataset.orig&&this.src!==this.dataset.orig)this.src=this.dataset.orig" alt="'+esc(d.name)+'" width="128" height="128" '+lazyAttr+' style="width:100%;height:100%;object-fit:cover"/>':'<span style="color:#0f172a;font-size:22px;font-weight:900">'+esc(d.icon||String(d.name||'•').slice(0,2).toUpperCase())+'</span>';
+              items+='<div class="boot-cat-item"><div class="boot-cat-box">'+ic+'</div><span class="boot-cat-lbl">'+esc(d.name)+'</span></div>';
+            }
+            box.innerHTML='<div class="brico-cats-track"><div class="brico-cats-group">'+items+'</div></div>';
+          };
+          var paintProds=function(list){
+            var box=document.getElementById('boot-prods');
+            if(!box||!list||!list.length)return;
+            var vis=list.filter(function(x){return x&&x.data&&x.data.status!=='private';}).sort(function(a,b){return(Date.parse(b.data.createdAt||'')||0)-(Date.parse(a.data.createdAt||'')||0);}).slice(0,4);
+            var html='';
+            var sizes='(max-width:639px) 50vw, (max-width:1023px) 33vw, 25vw';
+            for(var i=0;i<vis.length;i++){
+              var d=vis[i].data;
+              var rawImg=optLocal(String(d.image||'').split(/,?\s*%(?:20|09)(?=https?:)|[|;\r\n]|,\s*(?=https?:)/i)[0].trim());
+              var optImg=window.__bricoImgOpt(rawImg,400);
+              var ss=window.__bricoSrcSet(rawImg,[240,400]);
+              if(i===0&&!heroPainted&&!lcpProdPreloaded&&optImg){preloadImg(optImg,'high',ss,sizes);lcpProdPreloaded=true;}
+              var lz=i<2?'decoding="async" fetchpriority="high"':'loading="lazy" decoding="async" fetchpriority="low"';
+              var ssAttr=ss?' srcset="'+esc(ss)+'" sizes="'+sizes+'"':'';
+              html+='<div class="boot-prod"><div class="boot-prod-img"><img src="'+esc(optImg)+'"'+ssAttr+' data-orig="'+esc(rawImg)+'" onerror="if(this.dataset.orig&&this.src!==this.dataset.orig){this.removeAttribute(\'srcset\');this.src=this.dataset.orig;}" alt="'+esc(d.name)+'" referrerpolicy="no-referrer" width="400" height="400" '+lz+'/></div><div class="boot-prod-body"><div class="boot-prod-title">'+esc(d.name)+'</div><div class="boot-prod-price">'+Number(d.price||0).toLocaleString()+' د.ج</div><div class="boot-prod-btn"></div></div></div>';
+            }
+            if(html)box.innerHTML=html;
+          };
+          window.__BRICO_CLEAR_CACHE__=function(){
+            try{
+              Object.keys(localStorage).forEach(function(k){if(k===CACHE_KEY||k.indexOf('brico_swr_')===0)localStorage.removeItem(k);});
+            }catch(e){}
+            try{fetch('/api/catalog?mode=purge',{method:'POST',keepalive:true}).catch(function(){});}catch(e){}
+            try{
+              if('serviceWorker'in navigator&&navigator.serviceWorker.controller){
+                navigator.serviceWorker.controller.postMessage({type:'CLEAR_CACHE'});
+              }
+            }catch(e){}
+            try{
+              if('caches'in window){
+                caches.keys().then(function(ks){ks.forEach(function(k){if(k.indexOf('brico-')===0)caches.delete(k);});}).catch(function(){});
+              }
+            }catch(e){}
+          };
           if(pub&&cfg.supabaseUrl&&cfg.supabaseAnonKey&&cfg.supabaseUrl.indexOf('unconfigured')===-1){
-            var base=cfg.supabaseUrl.replace(/\/+$/,'')+'/rest/v1',slug=cfg.storeSlug||'main';
-            var hdrs={apikey:cfg.supabaseAnonKey,Authorization:'Bearer '+cfg.supabaseAnonKey};
-            var knownId=null;
-            var CACHE_KEY='brico_swr_v2';
-            var optLocal=function(src){
-              if(!src||typeof src!=='string')return src;
-              return src.replace(/^\/src\/assets\/images\/([^.?]+)\.(?:jpe?g|png)$/i,'/images/$1.webp');
-            };
-            var preloadImg=function(src,prio){
-              if(!src||typeof src!=='string'||src.indexOf('data:')===0)return;
-              var l=document.createElement('link');l.rel='preload';l.as='image';l.href=src;
-              if(prio)l.setAttribute('fetchpriority',prio);document.head.appendChild(l);
-            };
-            var esc=function(v){return String(v||'').replace(/[&<>"']/g,function(ch){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch];});};
-            var getJson=function(q){return fetch(base+q,{headers:hdrs}).then(function(r){return r.ok?r.json():null;}).catch(function(){return null;});};
-            var heroPainted=false;
-            var paintHero=function(s){
-              if(!s||!s.image)return;
-              var imgUrl=optLocal(s.image);
-              if(!heroPainted){preloadImg(imgUrl,'high');heroPainted=true;}
-              var box=document.getElementById('boot-hero');
-              if(!box)return;
-              box.classList.add('has-real-hero');
-              var old=box.querySelector('.boot-hero-img');
-              if(old){
-                if(old.getAttribute('src')!==imgUrl)old.src=imgUrl;
-              }else{
-                var im=document.createElement('img');
-                im.src=imgUrl;im.alt=s.title||'';im.width=1280;im.height=714;im.decoding='sync';im.setAttribute('fetchpriority','high');im.className='boot-hero-img';
-                box.insertBefore(im,box.firstChild);
-              }
-              var sk=box.querySelector('.boot-hero-skel');if(sk)sk.style.display='none';
-              var tx=box.querySelector('.boot-hero-txt');if(tx)tx.style.display='block';
-              var t=document.getElementById('boot-hero-title');if(t&&s.title)t.textContent=s.title;
-              var st=document.getElementById('boot-hero-sub');if(st&&s.subtitle)st.textContent=s.subtitle;
-            };
-            var paintCats=function(list){
-              var box=document.getElementById('boot-cats');
-              if(!box||!list||!list.length)return;
-              var items='<div class="boot-cat-item"><div class="boot-cat-box" style="color:#0f172a;font-size:24px;font-weight:900">⊞</div><span class="boot-cat-lbl">الكل</span></div>';
-              for(var i=0;i<Math.min(list.length,10);i++){
-                var d=list[i]&&list[i].data||{};
-                var icSrc=optLocal(d.icon);
-                var lazyAttr=i<4?'decoding="async"':'loading="lazy" decoding="async" fetchpriority="low"';
-                var ic=icSrc&&/^https?:|^\/|^data:/.test(icSrc)?'<img src="'+esc(icSrc)+'" alt="'+esc(d.name)+'" width="128" height="128" '+lazyAttr+' style="width:100%;height:100%;object-fit:cover"/>':'<span style="color:#0f172a;font-size:22px;font-weight:900">'+esc(d.icon||String(d.name||'•').slice(0,2).toUpperCase())+'</span>';
-                items+='<div class="boot-cat-item"><div class="boot-cat-box">'+ic+'</div><span class="boot-cat-lbl">'+esc(d.name)+'</span></div>';
-              }
-              box.innerHTML='<div class="brico-cats-track"><div class="brico-cats-group">'+items+'</div></div>';
-            };
-            var paintProds=function(list){
-              var box=document.getElementById('boot-prods');
-              if(!box||!list||!list.length)return;
-              var vis=list.filter(function(x){return x&&x.data&&x.data.status!=='private';}).sort(function(a,b){return(Date.parse(b.data.createdAt||'')||0)-(Date.parse(a.data.createdAt||'')||0);}).slice(0,4);
-              var html='';
-              for(var i=0;i<vis.length;i++){
-                var d=vis[i].data;
-                var firstImg=optLocal(String(d.image||'').split(/,?\s*%(?:20|09)(?=https?:)|[|;\r\n]|,\s*(?=https?:)/i)[0].trim());
-                var lz=i<2?'decoding="async"':'loading="lazy" decoding="async" fetchpriority="low"';
-                html+='<div class="boot-prod"><div class="boot-prod-img"><img src="'+esc(firstImg)+'" alt="'+esc(d.name)+'" referrerpolicy="no-referrer" width="400" height="400" '+lz+'/></div><div class="boot-prod-body"><div class="boot-prod-title">'+esc(d.name)+'</div><div class="boot-prod-price">'+Number(d.price||0).toLocaleString()+' د.ج</div><div class="boot-prod-btn"></div></div></div>';
-              }
-              if(html)box.innerHTML=html;
-            };
+            var slug=cfg.storeSlug||'main';
             var cached=null;
             try{
+              localStorage.removeItem('brico_swr_v2');
               var rawC=localStorage.getItem(CACHE_KEY);
-              if(rawC){var parsed=JSON.parse(rawC);if(parsed&&parsed.ts&&(Date.now()-parsed.ts)<600000&&parsed.store&&parsed.data)cached=parsed;}
+              if(rawC){var parsed=JSON.parse(rawC);if(parsed&&parsed.ts&&(Date.now()-parsed.ts)<900000&&parsed.store&&parsed.data)cached=parsed;}
             }catch(e){}
             if(cached){
               if(cached.data.sliders&&cached.data.sliders[0])paintHero(cached.data.sliders[0].data);
               paintCats(cached.data.categories);
               paintProds(cached.data.products);
             }
-            var storeP=getJson('/stores?select=id,slug,name,owner_id,plan_id,plan_name,cycle,status,trial_ends_at,subscription_ends_at,created_at&slug=eq.'+encodeURIComponent(slug)+'&limit=1').then(function(a){return a&&a[0]?a[0]:null;});
-            var fetchTables=function(sid){
-              var slidersP=getJson('/sliders?select=id,data&store_id=eq.'+encodeURIComponent(sid)).then(function(d){if(d&&d[0]&&d[0].data)paintHero(d[0].data);return d;});
-              var productsP=getJson('/products?select=id,data&store_id=eq.'+encodeURIComponent(sid)).then(function(d){if(d)paintProds(d);return d;});
-              var catsP=getJson('/categories?select=id,data&store_id=eq.'+encodeURIComponent(sid)).then(function(d){if(d)paintCats(d);return d;});
-              var cfgP=getJson('/config?select=key,data&store_id=eq.'+encodeURIComponent(sid));
-              return Promise.all([productsP,catsP,slidersP,cfgP]).then(function(res){
-                var out={storeId:sid,products:res[0],categories:res[1],sliders:res[2],config:res[3]};
-                if(out.products&&out.categories&&out.sliders&&out.config){
-                  storeP.then(function(st){if(st)try{localStorage.setItem(CACHE_KEY,JSON.stringify({ts:Date.now(),store:st,data:out}));}catch(e){}});
-                }
-                return out;
-              });
-            };
-            window.__BRICO_CLEAR_CACHE__=function(){
-              try{
-                Object.keys(localStorage).forEach(function(k){if(k===CACHE_KEY||k.indexOf('brico_swr_')===0)localStorage.removeItem(k);});
-              }catch(e){}
-              try{
-                if('serviceWorker'in navigator&&navigator.serviceWorker.controller){
-                  navigator.serviceWorker.controller.postMessage({type:'CLEAR_CACHE'});
-                }
-              }catch(e){}
-              try{
-                if('caches'in window){
-                  caches.keys().then(function(ks){ks.forEach(function(k){if(k.indexOf('brico-')===0)caches.delete(k);});}).catch(function(){});
-                }
-              }catch(e){}
-            };
-            var dataP=knownId?fetchTables(knownId):storeP.then(function(st){return st&&st.id?fetchTables(st.id):null;});
+            var apiUrl='/api/catalog?mode=boot&slug='+encodeURIComponent(slug)+'&storeId='+encodeURIComponent(STORE_ID);
+            var bootP=fetch(apiUrl,{headers:{Accept:'application/json'}}).then(function(r){
+              if(!r.ok)throw new Error('catalog_'+r.status);
+              return r.json();
+            }).then(function(j){
+              if(!j||!j.storeId||!Array.isArray(j.products))throw new Error('catalog_bad');
+              var out={storeId:j.storeId,products:j.products,categories:j.categories||[],sliders:j.sliders||[],config:j.config||[],lite:true};
+              if(out.sliders&&out.sliders[0]&&out.sliders[0].data)paintHero(out.sliders[0].data);
+              paintCats(out.categories);
+              paintProds(out.products);
+              if(j.store){
+                try{localStorage.setItem(CACHE_KEY,JSON.stringify({ts:Date.now(),store:j.store,data:out}));}catch(e){}
+              }
+              return {store:j.store||null,data:out};
+            }).catch(function(){
+              if(cached)return {store:cached.store,data:cached.data};
+              return {store:null,data:null};
+            });
             window.__STORE_BOOT__={
-              storeP:storeP.catch(function(){return cached?cached.store:null;}),
-              dataP:dataP.catch(function(){return cached?cached.data:null;})
+              storeP:bootP.then(function(x){return x&&x.store?x.store:null;}),
+              dataP:bootP.then(function(x){return x&&x.data?x.data:null;})
             };
           }
         }catch(e){}
@@ -369,8 +414,8 @@
     </style>
     <meta name="mobile-web-app-capable" content="yes" />
     <meta name="format-detection" content="telephone=no" />
-    <script src="/brico-i18n.js?v=5"></script>
-    <script type="module" crossorigin src="/assets/main-CBFN9BVq.js?v=61"></script>
+    <script src="/brico-i18n.js?v=6" defer></script>
+    <script type="module" crossorigin src="/assets/main-CBFN9BVq.js?v=62"></script>
   </head>
   <body class="bg-[#f8fafc] text-slate-900 selection:bg-violet-500 selection:text-white dark:bg-slate-900 dark:text-slate-100">
     <div id="root">

@@ -6,8 +6,8 @@
   "scripts": {
     "dev": "node server.js",
     "start": "node server.js",
-    "build": "node --check server.js && node --check api/delivery.js && node --check api/ai.js && node --check lib/deliveryProviders.js && node --check lib/platformEnv.js && node --check assets/main-CBFN9BVq.js",
-    "lint": "node --check server.js && node --check api/delivery.js && node --check api/ai.js && node --check lib/deliveryProviders.js && node --check lib/platformEnv.js && node --check assets/main-CBFN9BVq.js"
+    "build": "node --check server.js && node --check api/delivery.js && node --check api/ai.js && node --check api/catalog.js && node --check lib/deliveryProviders.js && node --check lib/platformEnv.js && node --check assets/main-CBFN9BVq.js",
+    "lint": "node --check server.js && node --check api/delivery.js && node --check api/ai.js && node --check api/catalog.js && node --check lib/deliveryProviders.js && node --check lib/platformEnv.js && node --check assets/main-CBFN9BVq.js"
   },
   "dependencies": {
     "@google/genai": "^3.9.0",

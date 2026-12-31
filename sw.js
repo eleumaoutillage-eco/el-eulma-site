@@ -1,6 +1,6 @@
-const STATIC_CACHE = 'brico-static-v18';
-const IMG_CACHE = 'brico-img-v4';
-const MAX_IMGS = 120;
+const STATIC_CACHE = 'brico-static-v19';
+const IMG_CACHE = 'brico-img-v5';
+const MAX_IMGS = 160;
 
 self.addEventListener('install', () => {
   self.skipWaiting();
@@ -55,8 +55,10 @@ self.addEventListener('fetch', (event) => {
     return;
   }
 
-  // Supabase public Storage images (fixes "private, no-cache" for instant repeat loads)
-  const isStorageImg = url.pathname.includes('/storage/v1/object/public/');
+  // Supabase public Storage images & wsrv.nl WebP CDN images (instant repeat loads)
+  const isStorageImg =
+    url.pathname.includes('/storage/v1/object/public/') ||
+    url.hostname === 'wsrv.nl';
   if (isStorageImg) {
     event.respondWith(
       caches.open(IMG_CACHE).then(async (cache) => {
@@ -84,10 +86,18 @@ self.addEventListener('fetch', (event) => {
     return;
   }
 
-  // Same-origin JS/CSS assets (Network-First so content updates show immediately)
+  // Same-origin JS/CSS assets (Cache-First when versioned with ?v=, Network-First otherwise)
   if (url.origin === self.location.origin && url.pathname.startsWith('/assets/')) {
+    const isVersioned = url.searchParams.has('v');
     event.respondWith(
       caches.open(STATIC_CACHE).then(async (cache) => {
+        if (isVersioned) {
+          const cached = await cache.match(req);
+          if (cached) return cached;
+          const res = await fetch(req);
+          if (res && res.ok) cache.put(req, res.clone());
+          return res;
+        }
         try {
           const res = await fetch(req, { cache: 'no-cache' });
           if (res && res.ok) cache.put(req, res.clone());
